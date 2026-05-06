@@ -1,14 +1,16 @@
 :root {
-  color-scheme: light;
-  --bg: #f6f7f4;
-  --panel: #ffffff;
-  --ink: #20231f;
-  --muted: #686f65;
-  --line: #d9ded4;
-  --accent: #1f7a63;
-  --accent-dark: #165744;
-  --warn: #9b4d21;
-  --shadow: 0 10px 32px rgba(31, 42, 35, 0.12);
+  color-scheme: dark;
+  --bg: #101412;
+  --panel: #171d1a;
+  --panel-strong: #1d2521;
+  --ink: #eef3ec;
+  --muted: #a4aea6;
+  --line: #303a34;
+  --accent: #40c99b;
+  --accent-dark: #2da77f;
+  --warn: #f08c5f;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.36);
+  --novel-font-size: 16px;
 }
 
 * {
@@ -26,7 +28,7 @@ body {
 
 button {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--panel-strong);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
@@ -74,6 +76,7 @@ h1 {
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
 }
 
 .actions button,
@@ -84,11 +87,38 @@ h1 {
   font-weight: 700;
 }
 
+.font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.font-controls button {
+  min-width: 44px;
+  min-height: 34px;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-weight: 800;
+}
+
+#fontSizeText {
+  min-width: 44px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 #exportButton,
 .choose-button {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: #07110d;
 }
 
 #exportButton:hover:not(:disabled),
@@ -117,7 +147,7 @@ h1 {
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3e7df;
+  background: #202821;
 }
 
 .progress-bar {
@@ -154,7 +184,7 @@ h1 {
   padding: 12px 14px;
   border-bottom: 1px solid var(--line);
   border-radius: 8px 8px 0 0;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(29, 37, 33, 0.96);
   backdrop-filter: blur(8px);
 }
 
@@ -175,7 +205,7 @@ h1 {
   overflow-wrap: anywhere;
   font-family:
     "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
-  font-size: 16px;
+  font-size: var(--novel-font-size);
   line-height: 1.9;
 }
 
@@ -196,7 +226,7 @@ h1 {
 .summary-table table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--panel);
 }
 
 .summary-table th,
@@ -234,6 +264,5 @@ h1 {
   .novel-text {
     max-height: 62vh;
     min-height: 52vh;
-    font-size: 15px;
   }
 }

@@ -1,25 +1,29 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "novel-ab-test-v1";
+  const STORAGE_KEY = "novel-ab-test-cross-model-v1";
+  const FONT_SIZE_KEY = "novel-ab-test-font-size-v1";
+  const DEFAULT_FONT_SIZE = 16;
+  const MIN_FONT_SIZE = 13;
+  const MAX_FONT_SIZE = 24;
 
   const embeddedNovels = Array.isArray(window.NOVEL_AB_TEST_NOVELS)
     ? window.NOVEL_AB_TEST_NOVELS
     : null;
 
   const fileSources = [
-    { id: "chatgpt-run1", label: "ChatGPT run1", file: "novel comp chatgpt run1.md" },
-    { id: "chatgpt-run2", label: "ChatGPT run2", file: "novel comp chatgpt run2.md" },
-    { id: "chatgpt-run3", label: "ChatGPT run3", file: "novel comp chatgpt run3.md" },
-    { id: "deepseek-run1", label: "DeepSeek run1", file: "novel comp deepseek run1.md" },
-    { id: "deepseek-run2", label: "DeepSeek run2", file: "novel comp deepseek run2.md" },
-    { id: "deepseek-run3", label: "DeepSeek run3", file: "novel comp deepseek run3.md" },
-    { id: "gemini-run1", label: "Gemini run1", file: "novel comp gemini run1.md" },
-    { id: "gemini-run2", label: "Gemini run2", file: "novel comp gemini run2.md" },
-    { id: "gemini-run3", label: "Gemini run3", file: "novel comp gemini run3.md" },
+    { id: "chatgpt-run1", model: "chatgpt", label: "ChatGPT run1", file: "novel comp chatgpt run1.md" },
+    { id: "chatgpt-run2", model: "chatgpt", label: "ChatGPT run2", file: "novel comp chatgpt run2.md" },
+    { id: "chatgpt-run3", model: "chatgpt", label: "ChatGPT run3", file: "novel comp chatgpt run3.md" },
+    { id: "deepseek-run1", model: "deepseek", label: "DeepSeek run1", file: "novel comp deepseek run1.md" },
+    { id: "deepseek-run2", model: "deepseek", label: "DeepSeek run2", file: "novel comp deepseek run2.md" },
+    { id: "deepseek-run3", model: "deepseek", label: "DeepSeek run3", file: "novel comp deepseek run3.md" },
+    { id: "gemini-run1", model: "gemini", label: "Gemini run1", file: "novel comp gemini run1.md" },
+    { id: "gemini-run2", model: "gemini", label: "Gemini run2", file: "novel comp gemini run2.md" },
+    { id: "gemini-run3", model: "gemini", label: "Gemini run3", file: "novel comp gemini run3.md" },
   ];
   const sources = embeddedNovels
-    ? embeddedNovels.map(({ id, label }) => ({ id, label }))
+    ? embeddedNovels.map(({ id, model, label }) => ({ id, model, label }))
     : fileSources;
 
   const els = {
@@ -36,10 +40,14 @@
     chooseB: document.querySelector("#chooseB"),
     exportButton: document.querySelector("#exportButton"),
     resetButton: document.querySelector("#resetButton"),
+    fontDownButton: document.querySelector("#fontDownButton"),
+    fontUpButton: document.querySelector("#fontUpButton"),
+    fontSizeText: document.querySelector("#fontSizeText"),
   };
 
   let novels = [];
   let state = null;
+  let fontSize = DEFAULT_FONT_SIZE;
 
   function shuffle(items) {
     const copy = [...items];
@@ -54,6 +62,9 @@
     const pairs = [];
     for (let i = 0; i < sources.length; i += 1) {
       for (let j = i + 1; j < sources.length; j += 1) {
+        if (sources[i].model === sources[j].model) {
+          continue;
+        }
         const flipped = Math.random() > 0.5;
         pairs.push({
           leftId: flipped ? sources[j].id : sources[i].id,
@@ -83,7 +94,7 @@
 
     try {
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.pairs) || parsed.pairs.length !== 36) {
+      if (!Array.isArray(parsed.pairs) || parsed.pairs.length !== 27) {
         return freshState();
       }
       return parsed;
@@ -92,10 +103,28 @@
     }
   }
 
+  function loadFontSize() {
+    const saved = Number.parseInt(localStorage.getItem(FONT_SIZE_KEY), 10);
+    if (Number.isFinite(saved)) {
+      return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, saved));
+    }
+    return DEFAULT_FONT_SIZE;
+  }
+
+  function applyFontSize(nextSize) {
+    fontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, nextSize));
+    document.documentElement.style.setProperty("--novel-font-size", `${fontSize}px`);
+    localStorage.setItem(FONT_SIZE_KEY, String(fontSize));
+    els.fontSizeText.textContent = `${fontSize}px`;
+    els.fontDownButton.disabled = fontSize <= MIN_FONT_SIZE;
+    els.fontUpButton.disabled = fontSize >= MAX_FONT_SIZE;
+  }
+
   async function loadNovels() {
     if (embeddedNovels) {
       return embeddedNovels.map((novel) => ({
         id: novel.id,
+        model: novel.model,
         label: novel.label,
         text: novel.text,
       }));
@@ -131,7 +160,7 @@
     els.remainingText.textContent = `残り ${Math.max(total - done, 0)}`;
     els.progressBar.style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
     els.statusText.textContent = total
-      ? `総当たり ${total} 比較。表示中は作品名を伏せています。`
+      ? `異なるモデル間のみ ${total} 比較。表示中は作品名を伏せています。`
       : "比較対象がありません";
   }
 
@@ -309,6 +338,9 @@
       els.chooseB.addEventListener("click", () => choose("B"));
       els.exportButton.addEventListener("click", downloadMarkdown);
       els.resetButton.addEventListener("click", reset);
+      els.fontDownButton.addEventListener("click", () => applyFontSize(fontSize - 1));
+      els.fontUpButton.addEventListener("click", () => applyFontSize(fontSize + 1));
+      applyFontSize(loadFontSize());
       renderCurrent();
     } catch (error) {
       els.statusText.textContent = error.message;
